@@ -1,56 +1,24 @@
 @extends('banhang.layout.master')
+
 @section('content')
-<div class="container">
-    <div id="content" class="space-top-none">
-        <div class="main-content">
-            <div class="space60">&nbsp;</div>
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="beta-products-list">
-                        <h4>Tìm kiếm với từ khóa: "{{$key}}"</h4>
-                        <div class="beta-products-details">
-                            <p class="pull-left">Tìm thấy {{count($product)}} sản phẩm</p>
-                            <div class="clearfix"></div>
-                        </div>
+<div class="bg-brand-surface min-h-screen py-12 lg:py-20">
+    <div class="container mx-auto px-4 lg:px-8">
+        <div class="flex flex-col items-center text-center mb-12">
+            <span class="text-brand-action tracking-widest uppercase text-xs font-bold mb-2">Kết Quả Tìm Kiếm</span>
+            <h2 class="text-3xl lg:text-4xl font-serif font-bold text-brand-primary">Từ khóa: "{{$key}}"</h2>
+            <div class="w-16 h-1 bg-brand-action mt-4 mb-2"></div>
+            <p class="text-brand-text/60 text-sm">Tìm thấy {{count($product)}} sản phẩm</p>
+        </div>
 
-                        <div class="row">
-                            @foreach($product as $new)
-                            <div class="col-sm-3" style="margin-bottom:20px;">
-                                <div class="single-item">
-                                    @if($new->promotion_price!=0)
-                                    <div class="ribbon-wrapper"><div class="ribbon sale">Sale</div></div>
-                                    @endif
-                                    <div class="single-item-header">
-                                        <a href="{{route('chitietsanpham', $new->id)}}"><img src="image/product/{{$new->image}}" alt="" height="250px"></a>
-                                    </div>
-                                    <div class="single-item-body">
-                                        <p class="single-item-title">{{$new->name}}</p>
-                                        <p class="single-item-price" style="font-size: 18px">
-                                            @if($new->promotion_price==0)
-                                                <span class="flash-sale">{{number_format($new->unit_price)}} đồng</span>
-                                            @else
-                                                <span class="flash-del">{{number_format($new->unit_price)}} đồng</span>
-                                                <span class="flash-sale">{{number_format($new->promotion_price)}} đồng</span>
-                                            @endif
-                                        </p>
-                                    </div>
-                                    <div class="single-item-caption" style="margin-top:10px;">
-                                        <a class="add-to-cart pull-left" href="{{route('addToCart', $new->id)}}" title="Thêm vào giỏ hàng"><i class="fa fa-shopping-cart"></i></a>
-                                        <a class="beta-btn primary" href="{{route('chitietsanpham', $new->id)}}">Chi tiết <i class="fa fa-chevron-right"></i></a>
-                                        <div class="clearfix"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            @endforeach
-                        </div>
-                        <div class="row">
-                            {{$product->appends(['key' => $key])->links("pagination::bootstrap-4")}}
-                        </div>
-                    </div> <!-- .beta-products-list -->
-                </div>
-            </div> <!-- end section with sidebar and main content -->
-
-        </div> <!-- .main-content -->
-    </div> <!-- #content -->
-</div> <!-- .container -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            @foreach($product as $new)
+                @include('banhang.layout.product_card', ['item' => $new])
+            @endforeach
+        </div>
+        
+        <div class="mt-12 flex justify-center">
+            {{ $product->appends(['key' => $key])->links("pagination::tailwind") }}
+        </div>
+    </div>
+</div>
 @endsection

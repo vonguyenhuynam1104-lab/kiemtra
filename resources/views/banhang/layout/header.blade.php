@@ -1,128 +1,115 @@
-<div id="header">
-    <div class="header-top">
-        <div class="container">
-            <div class="pull-left auto-width-left">
-                <ul class="top-menu menu-beta l-inline">
-                    <li><a href=""><i class="fa fa-home"></i> 90-92 Lê Thị Riêng, Bến Thành, Quận 1</a></li>
-                    <li><a href=""><i class="fa fa-phone"></i> 0163 296 7751</a></li>
-                </ul>
+<header class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md shadow-sm border-b border-brand-border/30">
+    <!-- Top Bar -->
+    <div class="bg-brand-primary text-brand-surface py-2 text-xs">
+        <div class="container mx-auto px-4 lg:px-8 flex justify-between items-center">
+            <div class="flex items-center gap-6">
+                <span class="flex items-center gap-2"><i class="fa fa-map-marker-alt text-brand-action"></i> 90-92 Lê Thị Riêng, Quận 1</span>
+                <span class="hidden md:flex items-center gap-2"><i class="fa fa-phone text-brand-action"></i> 0163 296 7751</span>
             </div>
-            <div class="pull-right auto-width-right">
-                <ul class="top-details menu-beta l-inline">
-                    @if(Auth::check())
-                        <li><a href="#"><i class="fa fa-user"></i>Chào bạn {{Auth::user()->full_name}}</a></li>
-                        @if(Auth::user()->level == 1)
-                            <li><a href="{{ route('admin.dashboard') }}"><i class="fa fa-cog"></i> Quản trị</a></li>
-                        @endif
-                        <li>
-                            <a href="{{route('logout')}}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Đăng xuất</a>
-                            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-                                @csrf
-                            </form>
-                        </li>
-                    @else
-                        <li><a href="{{route('signin')}}">Đăng kí</a></li>
-                        <li><a href="{{route('login')}}">Đăng nhập</a></li>
-                    @endif
-                </ul>
-            </div>
-            <div class="clearfix"></div>
-        </div> <!-- .container -->
-    </div> <!-- .header-top -->
-    <div class="header-body">
-        <div class="container beta-relative">
-            <div class="pull-left">
-                <a href="{{ route('trangchu') }}" id="logo"><img src="assets/dest/images/logo-cake.png" width="200px" alt=""></a>
-            </div>
-            <div class="pull-right beta-components space-left ov">
-                <div class="space10">&nbsp;</div>
-                <div class="beta-comp">
-                    <form role="search" method="get" id="searchform" action="{{route('search')}}">
-                        <input type="text" value="" name="key" id="s" placeholder="Nhập từ khóa..." />
-                        <button class="fa fa-search" type="submit" id="searchsubmit"></button>
-                    </form>
-                </div>
-
-                <div class="beta-comp">
-                    @php
-                        $cartItems = session('cart', []);
-                        $cartTotalQty = 0;
-                        $cartTotalPrice = 0;
-                        foreach($cartItems as $ci){
-                            $cartTotalQty += $ci['qty'];
-                            $cartTotalPrice += $ci['price'];
-                        }
-                    @endphp
-                    <div class="cart">
-                        <div class="beta-select">
-                            <a href="{{ route('giohang') }}" style="color:inherit; text-decoration:none;">
-                                <i class="fa fa-shopping-cart"></i>
-                                Giỏ hàng
-                                @if($cartTotalQty > 0)
-                                    ({{ $cartTotalQty }})
-                                @else
-                                    (Trống)
-                                @endif
-                                <i class="fa fa-chevron-down"></i>
+            <div class="flex items-center gap-4">
+                @if(Auth::check())
+                    <div class="relative group/user">
+                        <button class="flex items-center gap-2 hover:text-brand-action transition-colors">
+                            <i class="fa fa-user text-brand-action"></i> {{Auth::user()->full_name}}
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </button>
+                        <div class="absolute top-full right-0 w-48 bg-white border border-brand-border shadow-xl opacity-0 invisible group-hover/user:opacity-100 group-hover/user:visible transition-all duration-200 rounded-lg mt-2 overflow-hidden z-50">
+                            <a href="{{ route('profile') }}" class="block px-4 py-2 text-sm text-brand-text hover:bg-brand-surface hover:text-brand-action transition-colors">
+                                <i class="fa-solid fa-user-circle mr-2"></i> Thông tin cá nhân
+                            </a>
+                            <a href="{{ route('my_orders') }}" class="block px-4 py-2 text-sm text-brand-text hover:bg-brand-surface hover:text-brand-action transition-colors">
+                                <i class="fa-solid fa-clock-rotate-left mr-2"></i> Đơn hàng của tôi
+                            </a>
+                            @if(Auth::user()->level == 1)
+                                <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-sm text-brand-text hover:bg-brand-surface hover:text-brand-action transition-colors">
+                                    <i class="fa-solid fa-user-shield mr-2"></i> Quản trị hệ thống
+                                </a>
+                            @endif
+                            <div class="border-t border-brand-border"></div>
+                            <a href="{{route('logout')}}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
+                                <i class="fa-solid fa-power-off mr-2"></i> Đăng xuất
                             </a>
                         </div>
-                        <div class="beta-dropdown cart-body">
-                            @if(count($cartItems) > 0)
-                                @foreach($cartItems as $id => $item)
-                                <div class="cart-item">
-                                    <a class="cart-item-delete" href="{{ route('giohang.remove', $id) }}"><i class="fa fa-times"></i></a>
-                                    <div class="media">
-                                        <a class="pull-left" href="{{ route('chitietsanpham', $id) }}">
-                                            <img src="image/product/{{ $item['image'] }}" alt="" style="width:50px; height:50px; object-fit:cover;">
-                                        </a>
-                                        <div class="media-body">
-                                            <span class="cart-item-title">{{ $item['name'] }}</span>
-                                            <span class="cart-item-amount">{{ $item['qty'] }} x <span>{{ number_format($item['unit_price']) }}đ</span></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                @endforeach
-                            @endif
+                    </div>
+                    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                        @csrf
+                    </form>
+                @else
+                    <a href="{{route('signin')}}" class="hover:text-brand-action transition-colors">Đăng ký</a>
+                    <span class="text-brand-action/30">|</span>
+                    <a href="{{route('login')}}" class="hover:text-brand-action transition-colors">Đăng nhập</a>
+                @endif
+            </div>
+        </div>
+    </div>
 
-                            <div class="cart-caption">
-                                <div class="cart-total text-right">
-                                    Tổng tiền:
-                                    <span class="cart-total-value">{{ number_format($cartTotalPrice) }} đ</span>
-                                </div>
-                                <div class="clearfix"></div>
+    <!-- Main Header -->
+    <div class="container mx-auto px-4 lg:px-8 py-4 flex items-center justify-between">
+        <!-- Logo -->
+        <a href="{{ route('trangchu') }}" class="text-2xl md:text-3xl font-bold text-brand-primary tracking-wider flex items-center gap-2">
+            <i class="fa-solid fa-bag-shopping text-brand-action"></i>
+            MODERNSHOP
+        </a>
 
-                                <div class="center">
-                                    <div class="space10">&nbsp;</div>
-                                    <a href="{{ route('giohang') }}" class="beta-btn primary text-center">Xem giỏ hàng <i class="fa fa-chevron-right"></i></a>
-                                </div>
-                            </div>
-                        </div>
-                    </div> <!-- .cart -->
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-8">
+            <div class="relative group">
+                <button class="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-brand-text hover:text-brand-action transition-colors">
+                    <i class="fa-solid fa-bars-staggered"></i> Danh mục
+                </button>
+                <!-- Mega Menu Dropdown -->
+                <div class="absolute top-full -left-4 w-[600px] bg-white border border-brand-border shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 p-6 grid grid-cols-3 gap-6 rounded-lg mt-4">
+                    @if(isset($loai_sp))
+                        @foreach($loai_sp as $loai)
+                        <a href="{{ route('loaisanpham', $loai->id) }}" class="flex flex-col gap-1 p-3 hover:bg-brand-surface rounded-md transition-colors">
+                            <span class="font-bold text-brand-text">{{ $loai->name }}</span>
+                            <span class="text-xs text-slate-500 line-clamp-1">{{ $loai->description }}</span>
+                        </a>
+                        @endforeach
+                    @endif
                 </div>
             </div>
-            <div class="clearfix"></div>
-        </div> <!-- .container -->
-    </div> <!-- .header-body -->
-    <div class="header-bottom" style="background-color: #0277b8;">
-        <div class="container">
-            <a class="visible-xs beta-menu-toggle pull-right" href="#"><span class='beta-menu-toggle-text'>Menu</span> <i class="fa fa-bars"></i></a>
-            <div class="visible-xs clearfix"></div>
-            <nav class="main-menu">
-                <ul class="l-inline ov">
-                    <li><a href="{{ route('trangchu') }}">Trang chủ</a></li>
-                    <li><a href="#">Sản phẩm</a>
-                        <ul class="sub-menu">
-                            @foreach($loai_sp as $loai)
-                            <li><a href="{{ route('loaisanpham', $loai->id) }}">{{ $loai->name }}</a></li>
-                            @endforeach
-                        </ul>
-                    </li>
-                    <li><a href="{{ route('giohang') }}">Giỏ hàng</a></li>
-                    <li><a href="{{ route('gioithieu') }}">Giới thiệu</a></li>
-                    <li><a href="{{ route('lienhe') }}">Liên hệ</a></li>
-                </ul>
-                <div class="clearfix"></div>
-            </nav>
-        </div> <!-- .container -->
-    </div> <!-- .header-bottom -->
-</div> <!-- #header -->
+            <a href="{{ route('trangchu') }}" class="text-brand-text hover:text-brand-action font-semibold uppercase text-sm tracking-wider transition-colors">Trang chủ</a>
+            <a href="{{ route('gioithieu') }}" class="text-brand-text hover:text-brand-action font-semibold uppercase text-sm tracking-wider transition-colors">Giới thiệu</a>
+            <a href="{{ route('lienhe') }}" class="text-brand-text hover:text-brand-action font-semibold uppercase text-sm tracking-wider transition-colors">Liên hệ</a>
+        </nav>
+
+        <!-- Search & Cart -->
+        <div class="flex items-center gap-6">
+            <form action="{{route('search')}}" method="GET" class="hidden md:flex items-center bg-brand-surface border border-brand-border rounded-full px-4 py-1.5 focus-within:border-brand-action transition-all group/search">
+                <input type="text" name="key" placeholder="Tìm kiếm sản phẩm..." class="bg-transparent border-none outline-none text-sm w-40 focus:w-56 transition-all placeholder:text-brand-text/40">
+                <button type="submit" class="text-brand-text group-hover/search:text-brand-action transition-colors"><i class="fa fa-search"></i></button>
+            </form>
+
+            @php
+                $cartItems = session('cart', []);
+                $cartTotalQty = 0;
+                foreach($cartItems as $ci) {
+                    $cartTotalQty += $ci['qty'];
+                }
+                $wishlistCount = session('wishlist') ? count(session('wishlist')) : 0;
+            @endphp
+            
+            <a href="{{ route('wishlist') }}" class="text-brand-text hover:text-brand-action transition-colors flex items-center gap-2">
+                <div class="relative">
+                    <i class="fa-solid fa-heart text-xl"></i>
+                    <span class="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">{{ $wishlistCount }}</span>
+                </div>
+            </a>
+
+            <div class="relative group cursor-pointer">
+                <a href="{{ route('giohang') }}" class="text-brand-text hover:text-brand-action transition-colors flex items-center gap-2">
+                    <div class="relative">
+                        <i class="fa-solid fa-bag-shopping text-xl"></i>
+                        <span class="absolute -top-2 -right-2 bg-brand-action text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">{{ $cartTotalQty }}</span>
+                    </div>
+                </a>
+            </div>
+            
+            <!-- Mobile Menu Toggle -->
+            <button class="lg:hidden text-2xl text-brand-text hover:text-brand-action transition-colors">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+    </div>
+</header>

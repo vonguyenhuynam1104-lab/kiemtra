@@ -141,11 +141,31 @@ class AdminController extends Controller
         if ($req->hasFile('image')) {
             $file = $req->file('image');
             $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('image/product'), $filename); // Using same dir for simplicity or custom dir
+            $file->move(public_path('image/product'), $filename); 
             $cat->image = $filename;
         }
         $cat->save();
         return redirect()->route('admin.category.list')->with('success', 'Thêm loại sản phẩm thành công');
+    }
+
+    public function getEditCategory($id){
+        $category = TypeProduct::findOrFail($id);
+        return view('admin.category.edit', compact('category'));
+    }
+
+    public function postEditCategory(Request $req, $id){
+        $req->validate(['name' => 'required']);
+        $cat = TypeProduct::findOrFail($id);
+        $cat->name = $req->name;
+        $cat->description = $req->description;
+        if ($req->hasFile('image')) {
+            $file = $req->file('image');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('image/product'), $filename);
+            $cat->image = $filename;
+        }
+        $cat->save();
+        return redirect()->route('admin.category.list')->with('success', 'Cập nhật loại sản phẩm thành công');
     }
 
     public function getDeleteCategory($id){
@@ -160,6 +180,32 @@ class AdminController extends Controller
         return view('admin.user.list', compact('users'));
     }
 
+    public function getEditUser($id){
+        $user = User::findOrFail($id);
+        return view('admin.user.edit', compact('user'));
+    }
+
+    public function postEditUser(Request $req, $id){
+        $req->validate([
+            'full_name' => 'required',
+            'email' => 'required|email|unique:users,email,'.$id,
+        ]);
+
+        $user = User::findOrFail($id);
+        $user->full_name = $req->full_name;
+        $user->email = $req->email;
+        $user->phone = $req->phone;
+        $user->address = $req->address;
+        $user->level = $req->level;
+        
+        if($req->password){
+            $user->password = \Hash::make($req->password);
+        }
+
+        $user->save();
+        return redirect()->route('admin.user.list')->with('success', 'Cập nhật người dùng thành công');
+    }
+
     public function getDeleteUser($id){
         $user = User::findOrFail($id);
         if($user->id == auth()->user()->id){
@@ -170,9 +216,16 @@ class AdminController extends Controller
     }
 
     /* ORDER MANAGEMENT */
-    public function getOrderList(){
-        $bills = Bill::with('customer')->orderBy('created_at', 'desc')->paginate(10);
-        return view('admin.order.list', compact('bills'));
+    public function getOrderList(Request $req){
+        $status = $req->status;
+        $bills = Bill::with('customer')->orderBy('created_at', 'desc');
+        
+        if(isset($status) && $status !== 'all'){
+            $bills = $bills->where('status', $status);
+        }
+        
+        $bills = $bills->paginate(10);
+        return view('admin.order.list', compact('bills', 'status'));
     }
 
     public function getOrderDetail($id){
@@ -180,10 +233,82 @@ class AdminController extends Controller
         return view('admin.order.detail', compact('bill'));
     }
 
+    public function postUpdateOrderStatus(Request $req, $id){
+        $bill = Bill::findOrFail($id);
+        $bill->status = $req->status;
+        $bill->save();
+
+        // Gửi email cho khách hàng khi cập nhật trạng thái
+        try {
+            $customer = Customer::find($bill->id_customer);
+            if($customer && $customer->email) {
+                \Illuminate\Support\Facades\Mail::to($customer->email)->send(new \App\Mail\OrderStatusUpdated($bill));
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Lỗi gửi mail: ' . $e->getMessage());
+        }
+
+        return redirect()->back()->with('success', 'Cập nhật trạng thái đơn hàng thành công');
+    }
+
     public function getDeleteOrder($id){
         $bill = Bill::findOrFail($id);
         BillDetail::where('id_bill', $id)->delete();
         $bill->delete();
         return redirect()->back()->with('success', 'Xóa đơn hàng thành công');
+    }
+
+    /* CONTACT MANAGEMENT */
+    public function getContactList(){
+        $contacts = \App\Models\Contact::orderBy('created_at', 'desc')->paginate(10);
+        return view('admin.contact.list', compact('contacts'));
+    }
+
+    public function postReplyContact(Request $req, $id){
+        $req->validate(['reply' => 'required']);
+        $contact = \App\Models\Contact::findOrFail($id);
+        $contact->reply = $req->reply;
+        $contact->status = 1;
+        $contact->save();
+
+        // Send email reply
+        try {
+            \Illuminate\Support\Facades\Mail::to($contact->email)->send(new \App\Mail\ContactReply($contact));
+        } catch (\Throwable $e) {
+            // Log error or ignore if mail not configured
+        }
+
+        return redirect()->back()->with('success', 'Đã phản hồi liên hệ và gửi email thành công');
+    }
+
+    public function getDeleteContact($id){
+        $contact = \App\Models\Contact::findOrFail($id);
+        $contact->delete();
+        return redirect()->back()->with('success', 'Xóa liên hệ thành công');
+    }
+    /* SYSTEM SETTINGS */
+    public function getSettings(){
+        $shipping_fee = \App\Models\Setting::where('key', 'shipping_fee')->first();
+        $free_shipping_threshold = \App\Models\Setting::where('key', 'free_shipping_threshold')->first();
+        return view('admin.settings.index', compact('shipping_fee', 'free_shipping_threshold'));
+    }
+
+    public function postUpdateSettings(Request $req){
+        $req->validate([
+            'shipping_fee' => 'required|numeric|min:0',
+            'free_shipping_threshold' => 'required|numeric|min:0'
+        ]);
+
+        \App\Models\Setting::updateOrCreate(
+            ['key' => 'shipping_fee'],
+            ['value' => $req->shipping_fee]
+        );
+
+        \App\Models\Setting::updateOrCreate(
+            ['key' => 'free_shipping_threshold'],
+            ['value' => $req->free_shipping_threshold]
+        );
+
+        return redirect()->back()->with('success', 'Cập nhật cấu hình hệ thống thành công');
     }
 }

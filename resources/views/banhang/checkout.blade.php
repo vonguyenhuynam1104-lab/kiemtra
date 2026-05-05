@@ -1,27 +1,25 @@
 @extends('banhang.layout.master')
-@section('content')
-<div class="inner-header">
-    <div class="container">
-        <div class="pull-left">
-            <h6 class="inner-title">Đặt hàng</h6>
-        </div>
-        <div class="pull-right">
-            <div class="beta-breadcrumb">
-                <a href="{{route('trangchu')}}">Trang chủ</a> / <span>Đặt hàng</span>
-            </div>
-        </div>
-        <div class="clearfix"></div>
-    </div>
-</div>
 
-<div class="container">
-    <div id="content">
+@section('content')
+<div class="bg-brand-surface min-h-screen py-12 lg:py-20">
+    <div class="container mx-auto px-4 lg:px-8">
+        
+        <div class="flex flex-col items-center text-center mb-12">
+            <span class="text-brand-action tracking-widest uppercase text-xs font-bold mb-2">Checkout</span>
+            <h2 class="text-3xl lg:text-4xl font-serif font-bold text-brand-primary">Đặt Hàng</h2>
+            <div class="w-16 h-1 bg-brand-action mt-4 mb-2"></div>
+        </div>
 
         @if(session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
+            <div class="max-w-4xl mx-auto bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-8 text-sm">
+                {{ session('success') }}
+            </div>
         @endif
+        
         @if(session('error'))
-            <div class="alert alert-danger">{{ session('error') }}</div>
+            <div class="max-w-4xl mx-auto bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-8 text-sm">
+                {{ session('error') }}
+            </div>
         @endif
 
         @php
@@ -35,120 +33,200 @@
         @endphp
 
         @if(empty($cart))
-            <div class="space20">&nbsp;</div>
-            <div class="alert alert-warning text-center">
-                Giỏ hàng trống! Vui lòng thêm sản phẩm trước khi đặt hàng.
-                <br><br>
-                <a href="{{route('trangchu')}}" class="beta-btn primary">Quay về trang chủ <i class="fa fa-chevron-right"></i></a>
+            <div class="max-w-md mx-auto text-center py-16 bg-white rounded-2xl shadow-sm border border-brand-border/30">
+                <i class="fa fa-shopping-basket text-6xl text-brand-action mb-6"></i>
+                <h3 class="text-xl font-serif font-bold text-brand-text mb-4">Giỏ hàng trống</h3>
+                <p class="text-brand-text/60 mb-8">Vui lòng thêm sản phẩm trước khi đặt hàng.</p>
+                <a href="{{route('trangchu')}}" class="inline-block px-8 py-3 bg-brand-action text-white font-bold uppercase tracking-widest rounded hover:bg-brand-primary transition-colors text-sm">
+                    Quay về trang chủ
+                </a>
             </div>
         @else
-        <form action="{{ route('dathang.post') }}" method="post" class="beta-form-checkout">
-            @csrf
-            <div class="row">
-                <div class="col-sm-6">
-                    <h4>Đặt hàng</h4>
-                    <div class="space20">&nbsp;</div>
-
-                    <div class="form-block">
-                        <label for="name">Họ tên*</label>
-                        <input type="text" id="name" name="name" placeholder="Họ tên" required>
-                    </div>
-                    <div class="form-block">
-                        <label>Giới tính </label>
-                        <input id="gender" type="radio" class="input-radio" name="gender" value="nam" checked="checked" style="width: 10%"><span style="margin-right: 10%">Nam</span>
-                        <input id="gender2" type="radio" class="input-radio" name="gender" value="nữ" style="width: 10%"><span>Nữ</span>
-                    </div>
-
-                    <div class="form-block">
-                        <label for="email">Email*</label>
-                        <input type="email" id="email" name="email" required placeholder="expample@gmail.com">
-                    </div>
-
-                    <div class="form-block">
-                        <label for="address">Địa chỉ*</label>
-                        <input type="text" id="address" name="address" placeholder="Địa chỉ giao hàng" required>
-                    </div>
-
-                    <div class="form-block">
-                        <label for="phone">Điện thoại*</label>
-                        <input type="text" id="phone" name="phone" required>
-                    </div>
-
-                    <div class="form-block">
-                        <label for="notes">Ghi chú</label>
-                        <textarea id="notes" name="notes"></textarea>
-                    </div>
-                </div>
-                <div class="col-sm-6">
-                    <div class="your-order">
-                        <div class="your-order-head"><h5>Đơn hàng của bạn</h5></div>
-                        <div class="your-order-body" style="padding: 0px 10px">
-                            <div class="your-order-item">
+            <form action="{{ route('dathang.post') }}" method="post">
+                @csrf
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <!-- Billing Details -->
+                    <div class="w-full lg:w-7/12 xl:w-2/3">
+                        <div class="bg-white rounded-2xl shadow-sm border border-brand-border/30 p-6 md:p-8">
+                            <h3 class="text-xl font-serif font-bold text-brand-primary border-b border-brand-border/30 pb-4 mb-6 uppercase tracking-widest">Thông tin giao hàng</h3>
+                            
+                            <div class="space-y-6">
                                 <div>
-                                @foreach($cart as $id => $item)
-                                <!--  one item -->
-                                    <div class="media" style="margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid #eee;">
-                                        <img width="25%" src="image/product/{{ $item['image'] }}" alt="" class="pull-left" style="max-width:80px; margin-right:10px;">
-                                        <div class="media-body">
-                                            <p class="font-large">{{ $item['name'] }}</p>
-                                            <span class="color-gray your-order-info">Đơn giá: {{ number_format($item['unit_price']) }} đ</span>
-                                            <span class="color-gray your-order-info">Số lượng: {{ $item['qty'] }}</span>
-                                            <span class="color-gray your-order-info" style="font-weight:bold;">Thành tiền: {{ number_format($item['price']) }} đ</span>
-                                        </div>
-                                    </div>
-                                <!-- end one item -->
-                                @endforeach
+                                    <label for="name" class="block text-sm font-medium text-brand-text mb-2">Họ tên <span class="text-red-500">*</span></label>
+                                    <input type="text" id="name" name="name" required value="{{ Auth::check() ? Auth::user()->full_name : '' }}" placeholder="Họ và tên người nhận" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 outline-none transition-all">
                                 </div>
-                                <div class="clearfix"></div>
-                            </div>
-                            <div class="your-order-item">
-                                <div class="pull-left"><p class="your-order-f18">Tổng số lượng:</p></div>
-                                <div class="pull-right"><h5 class="color-black">{{ $totalQty }} sản phẩm</h5></div>
-                                <div class="clearfix"></div>
-                            </div>
-                            <div class="your-order-item">
-                                <div class="pull-left"><p class="your-order-f18">Phí vận chuyển:</p></div>
-                                <div class="pull-right"><h5 class="color-black">Miễn phí</h5></div>
-                                <div class="clearfix"></div>
-                            </div>
-                            <div class="your-order-item">
-                                <div class="pull-left"><p class="your-order-f18">Tổng tiền:</p></div>
-                                <div class="pull-right"><h5 style="color:#e44d26;">{{ number_format($totalPrice) }} đồng</h5></div>
-                                <div class="clearfix"></div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-brand-text mb-3">Giới tính</label>
+                                    <div class="flex gap-6">
+                                        <label class="flex items-center gap-2 cursor-pointer">
+                                            <input type="radio" name="gender" value="nam" checked class="text-brand-action focus:ring-brand-action">
+                                            <span>Nam</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 cursor-pointer">
+                                            <input type="radio" name="gender" value="nữ" class="text-brand-action focus:ring-brand-action">
+                                            <span>Nữ</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label for="email" class="block text-sm font-medium text-brand-text mb-2">Email <span class="text-red-500">*</span></label>
+                                        <input type="email" id="email" name="email" required value="{{ Auth::check() ? Auth::user()->email : '' }}" placeholder="example@email.com" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 outline-none transition-all">
+                                    </div>
+                                    <div>
+                                        <label for="phone" class="block text-sm font-medium text-brand-text mb-2">Điện thoại <span class="text-red-500">*</span></label>
+                                        <input type="text" id="phone" name="phone" required value="{{ Auth::check() ? Auth::user()->phone : '' }}" placeholder="Số điện thoại liên hệ" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 outline-none transition-all">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="address" class="block text-sm font-medium text-brand-text mb-2">Địa chỉ <span class="text-red-500">*</span></label>
+                                    <input type="text" id="address" name="address" required value="{{ Auth::check() ? Auth::user()->address : '' }}" placeholder="Địa chỉ giao hàng chi tiết" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 outline-none transition-all">
+                                </div>
+
+                                <div>
+                                    <label for="notes" class="block text-sm font-medium text-brand-text mb-2">Ghi chú (Tùy chọn)</label>
+                                    <textarea id="notes" name="notes" rows="4" placeholder="Ghi chú thêm về đơn hàng..." class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 outline-none transition-all resize-none"></textarea>
+                                </div>
                             </div>
                         </div>
-                        <div class="your-order-head"><h5>Hình thức thanh toán</h5></div>
+                    </div>
 
-                        <div class="your-order-body">
-                            <ul class="payment_methods methods">
-                                <li class="payment_method_bacs">
-                                    <input id="payment_method_bacs" type="radio" class="input-radio" name="payment_method" value="COD" checked="checked">
-                                    <label for="payment_method_bacs">Thanh toán khi nhận hàng </label>
-                                    <div class="payment_box payment_method_bacs" style="display: block;">
-                                        Cửa hàng sẽ gửi hàng đến địa chỉ của bạn, bạn xem hàng rồi thanh toán tiền cho nhân viên giao hàng
+                    <!-- Order Summary -->
+                    <div class="w-full lg:w-5/12 xl:w-1/3">
+                        <div class="bg-white rounded-2xl shadow-sm border border-brand-border/30 p-6 lg:p-8 sticky top-24">
+                            <h3 class="text-xl font-serif font-bold text-brand-primary border-b border-brand-border/30 pb-4 mb-6 uppercase tracking-widest">Đơn hàng của bạn</h3>
+                            
+                            <!-- Product List -->
+                            <div class="space-y-4 mb-6 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                                @foreach($cart as $id => $item)
+                                <div class="flex gap-4 items-center border-b border-brand-border/10 pb-4 last:border-0 last:pb-0">
+                                    <img src="image/product/{{ $item['image'] }}" alt="" class="w-16 h-16 object-cover rounded border border-brand-border/20">
+                                    <div class="flex-grow">
+                                        <h4 class="font-bold text-brand-text text-sm line-clamp-1">{{ $item['name'] }}</h4>
+                                        <div class="text-xs text-brand-text/60 mt-1">SL: {{ $item['qty'] }} x {{ number_format($item['unit_price']) }}đ</div>
                                     </div>
-                                </li>
-
-                                <li class="payment_method_cheque">
-                                    <input id="payment_method_cheque" type="radio" class="input-radio" name="payment_method" value="ATM">
-                                    <label for="payment_method_cheque">Chuyển khoản </label>
-                                    <div class="payment_box payment_method_cheque" style="display: none;">
-                                        Chuyển tiền đến tài khoản sau:
-                                        <br>- Số tài khoản: 123 456 789
-                                        <br>- Chủ TK: Nguyễn A
-                                        <br>- Ngân hàng ACB, Chi nhánh TPHCM
+                                    <div class="font-bold text-brand-primary text-sm whitespace-nowrap">
+                                        {{ number_format($item['price']) }}đ
                                     </div>
-                                </li>
+                                </div>
+                                @endforeach
+                            </div>
 
-                            </ul>
+                            <!-- Totals -->
+                            <div class="bg-brand-surface/30 rounded-lg p-4 space-y-3 text-sm text-brand-text mb-6">
+                                <div class="flex justify-between items-center">
+                                    <span>Tạm tính:</span>
+                                    <span class="font-bold">{{ number_format($totalPrice) }} đ</span>
+                                </div>
+
+                                @php
+                                    $discount = 0;
+                                    if(session('coupon')){
+                                        $cp = session('coupon');
+                                        if($cp['type'] == 'fixed'){
+                                            $discount = $cp['value'];
+                                        } else {
+                                            $discount = ($totalPrice * $cp['value']) / 100;
+                                        }
+                                    }
+                                @endphp
+
+                                @if($discount > 0)
+                                <div class="flex justify-between items-center text-red-600">
+                                    <span>Giảm giá ({{ session('coupon')['code'] }}):</span>
+                                    <span class="font-bold">- {{ number_format($discount) }} đ</span>
+                                </div>
+                                @endif
+
+                                @php
+                                    $shipping_fee = ($totalPrice >= $free_shipping_threshold_value) ? 0 : $shipping_fee_value;
+                                    $finalPrice = $totalPrice - $discount + $shipping_fee;
+                                @endphp
+                                
+                                <div class="flex justify-between items-center">
+                                    <span>Phí vận chuyển:</span>
+                                    @if($shipping_fee == 0)
+                                        <span class="text-green-600 font-bold uppercase text-xs tracking-wider">Miễn phí</span>
+                                    @else
+                                        <span class="text-brand-primary font-bold">{{ number_format($shipping_fee) }} đ</span>
+                                    @endif
+                                </div>
+                                <div class="flex justify-between items-center pt-3 border-t border-brand-border/20">
+                                    <span class="text-base font-bold">Thành tiền:</span>
+                                    <span class="text-2xl font-bold text-brand-primary">{{ number_format($finalPrice) }} đ</span>
+                                </div>
+                            </div>
+
+                            <!-- Payment Methods -->
+                            <div class="mb-8">
+                                <h4 class="font-serif font-bold text-brand-text mb-4 uppercase tracking-widest text-sm">Phương thức thanh toán</h4>
+                                
+                                <div class="space-y-3">
+                                    <label class="block border border-brand-border/30 rounded-lg p-4 cursor-pointer hover:bg-brand-surface/20 transition-colors">
+                                        <div class="flex items-center gap-3">
+                                            <input type="radio" name="payment_method" value="COD" checked class="text-brand-action focus:ring-brand-action">
+                                            <span class="font-bold text-brand-text text-sm">Thanh toán khi nhận hàng (COD)</span>
+                                        </div>
+                                        <div class="pl-7 mt-2 text-xs text-brand-text/70">
+                                            Thanh toán bằng tiền mặt khi nhân viên giao hàng đến.
+                                        </div>
+                                    </label>
+
+                                    <label class="block border border-brand-border/30 rounded-lg p-4 cursor-pointer hover:bg-brand-surface/20 transition-colors">
+                                        <div class="flex items-center gap-3">
+                                            <input type="radio" name="payment_method" value="ATM" class="text-brand-action focus:ring-brand-action">
+                                            <span class="font-bold text-brand-text text-sm">Chuyển khoản ngân hàng</span>
+                                        </div>
+                                        <div class="pl-7 mt-2 text-xs text-brand-text/70 hidden" id="bank-info">
+                                            Chuyển tiền đến tài khoản:<br>
+                                            - Số TK: 123 456 789<br>
+                                            - Chủ TK: NGUYEN VAN A<br>
+                                            - Ngân hàng: ACB Chi nhánh HCM
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="block w-full text-center bg-brand-action text-white font-bold uppercase tracking-widest py-4 rounded-lg hover:bg-brand-primary transition-colors shadow-md text-sm md:text-base">
+                                Hoàn tất đặt hàng
+                            </button>
                         </div>
-
-                        <div class="text-center"><button type="submit" class="beta-btn primary">Đặt hàng <i class="fa fa-chevron-right"></i></button></div>
-                    </div> <!-- .your-order -->
+                    </div>
                 </div>
-            </div>
-        </form>
+            </form>
         @endif
-    </div> <!-- #content -->
-</div> <!-- .container -->
+    </div>
+</div>
+
+@section('scripts')
+<script>
+    // Toggle bank info display based on payment method
+    $('input[name="payment_method"]').on('change', function() {
+        if($(this).val() === 'ATM') {
+            $('#bank-info').removeClass('hidden');
+        } else {
+            $('#bank-info').addClass('hidden');
+        }
+    });
+</script>
+<style>
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: #f1f1f1; 
+        border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #d4af37; 
+        border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #b4945a; 
+    }
+</style>
+@endsection
 @endsection

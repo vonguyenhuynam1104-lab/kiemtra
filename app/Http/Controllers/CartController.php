@@ -79,4 +79,58 @@ class CartController extends Controller
         session()->forget('cart');
         return redirect()->route('giohang');
     }
+
+    // Cập nhật giỏ hàng
+    public function postApplyCoupon(Request $req){
+        $code = $req->coupon_code;
+        $coupon = \App\Models\Coupon::where('code', $code)
+            ->where('status', 1)
+            ->where(function($query) {
+                $query->whereNull('expiry_date')
+                      ->orWhere('expiry_date', '>=', date('Y-m-d'));
+            })
+            ->first();
+
+        if(!$coupon){
+            return redirect()->back()->with('error', 'Mã giảm giá không hợp lệ hoặc đã hết hạn');
+        }
+
+        if($coupon->quantity <= 0){
+            return redirect()->back()->with('error', 'Mã giảm giá đã hết lượt sử dụng');
+        }
+
+        session(['coupon' => [
+            'code' => $coupon->code,
+            'type' => $coupon->type,
+            'value' => $coupon->value
+        ]]);
+
+        return redirect()->back()->with('success', 'Áp dụng mã giảm giá thành công');
+    }
+
+    public function getRemoveCoupon(){
+        session()->forget('coupon');
+        return redirect()->back()->with('success', 'Đã xóa mã giảm giá');
+    }
+
+    public function updateCart(Request $req){
+        $cart = session('cart', []);
+        $qtys = $req->qty; // Array of qtys indexed by product id
+
+        if($qtys){
+            foreach($qtys as $id => $qty){
+                if(isset($cart[$id])){
+                    if($qty <= 0){
+                        unset($cart[$id]);
+                    } else {
+                        $cart[$id]['qty'] = $qty;
+                        $cart[$id]['price'] = $qty * $cart[$id]['unit_price'];
+                    }
+                }
+            }
+            session()->put('cart', $cart);
+        }
+
+        return redirect()->route('giohang')->with('success', 'Đã cập nhật giỏ hàng!');
+    }
 }
